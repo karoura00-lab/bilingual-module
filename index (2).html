@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موديول ثنائي اللغة — التغذية الراجعة / Bilingual Module</title>
+<meta name="description" content="موديول تدريبي واحد بلغتين مع تبديل فوري بين العربية والإنجليزية وقلب كامل للاتجاه، بما في ذلك الأرقام والترقيم والنص المختلط.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123b63'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EAa%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#0f1a24; --muted:#53636f; --line:#d9e2e9; --bg:#f2f6f9; --card:#fff;
+    --brand:#123b63; --brand-2:#1f7ae0; --ok:#0b6b45; --okbg:#e8f6ef; --bad:#9b2c20; --badbg:#fdeceb;
+    --shadow:0 8px 22px rgba(12,26,40,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Arial",sans-serif;line-height:1.7;font-size:16.5px;
+    -webkit-text-size-adjust:100%}
+  body[dir="ltr"]{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 56px}
+
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brandline{font-size:13px;font-weight:700;color:var(--brand-2);letter-spacing:.2px}
+  .lang{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow)}
+  .lang button{
+    font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:8px;border:0;background:transparent;
+    color:var(--muted);cursor:pointer;
+  }
+  .lang button[aria-pressed="true"]{background:var(--brand);color:#fff}
+  .lang button:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
+
+  h1{font-size:clamp(22px,3vw,31px);margin:2px 0 8px;line-height:1.4}
+  .lede{color:var(--muted);margin:0 0 20px;font-size:15.5px;max-width:64ch}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:10px}
+  .qhead b{color:var(--brand)}
+  h2.q{font-size:19.5px;margin:0 0 14px;line-height:1.5}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    font:inherit;font-size:16px;text-align:start;padding:13px 16px;border-radius:12px;border:1.5px solid var(--line);
+    background:#fff;cursor:pointer;
+  }
+  .opt:hover{background:#f5f9fd;border-color:var(--brand-2)}
+  .opt:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.wrong{border-color:var(--bad);background:var(--badbg)}
+  .fb{margin-top:14px;padding:13px 15px;border-radius:12px;font-size:15px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:var(--okbg);border:1px solid #b9e2cd;color:#0a5b3b}
+  .fb.no{background:var(--badbg);border:1px solid #f0c3bd;color:#7e2318}
+  .navrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{font:inherit;font-size:15px;font-weight:700;padding:11px 18px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--brand);cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
+
+  .panel{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .panel h3{font-size:15px;margin:0 0 10px}
+  .panel p{margin:0 0 10px;font-size:14.5px;color:var(--muted)}
+  .sample{background:#f7fafc;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:10px}
+  .sample bdi{background:#eef4fb;padding:0 4px;border-radius:4px}
+  .digits{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .digits button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--brand);cursor:pointer}
+  .digits button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .fact{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdfe}
+  .fact .k{font-size:12px;color:var(--muted)}
+  .fact .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  footer{margin-top:24px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="brandline" data-i18n="brand">موديول تدريبي · بلغتان · اتجاه واحد في كل مرة</div>
+    <div class="lang" role="group" aria-label="Language / اللغة">
+      <button type="button" id="btnAr" aria-pressed="true" lang="ar">العربية</button>
+      <button type="button" id="btnEn" aria-pressed="false" lang="en">English</button>
+    </div>
+  </div>
+
+  <h1 data-i18n="title">التغذية الراجعة التي تُغيّر السلوك</h1>
+  <p class="lede" data-i18n="lede">موديول واحد، لغتان، واتجاه يُقلب بالكامل عند التبديل: التخطيط، والأرقام، وعلامات الترقيم، والنص المختلط بين العربية والإنجليزية.</p>
+
+  <main class="card">
+    <div class="qhead">
+      <span id="progress">—</span>
+      <b id="score">—</b>
+    </div>
+    <h2 class="q" id="qtext">—</h2>
+    <div class="opts" id="opts" role="group" aria-labelledby="qtext"></div>
+    <div class="fb" id="fb" role="status" aria-live="polite"></div>
+    <div class="navrow">
+      <button class="btn primary" id="nextBtn" disabled>—</button>
+      <button class="btn" id="resetBtn">—</button>
+    </div>
+  </main>
+
+  <section class="panel">
+    <h3 data-i18n="mixedTitle">النص المختلط: كيف يُعرض في كل اتجاه</h3>
+    <p data-i18n="mixedIntro">جملة عربية فيها اسم أداة إنجليزية، وجملة إنجليزية فيها مصطلح عربي. كل جزء معزول بـ bdi حتى لا يفسد اتجاه الجملة.</p>
+    <div class="sample" id="sample1"></div>
+    <div class="sample" id="sample2"></div>
+
+    <h3 style="margin-top:14px" data-i18n="digitsTitle">الأرقام: نظامان</h3>
+    <p data-i18n="digitsIntro">الرقم نفسه، بتنسيق مختلف. في العربية الفصحى تُستخدم الأرقام الهندية، وفي التقارير المالية تُستخدم الأرقام اللاتينية عادةً.</p>
+    <div class="digits">
+      <button type="button" id="digitsAr" aria-pressed="false">١٢٣٫٤٥</button>
+      <button type="button" id="digitsLat" aria-pressed="true">123.45</button>
+      <span id="digitsNote"></span>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="k" data-i18n="f1k">مدة الموديول</div><div class="v" id="f1">—</div></div>
+      <div class="fact"><div class="k" data-i18n="f2k">عدد المتدربين</div><div class="v" id="f2">—</div></div>
+      <div class="fact"><div class="k" data-i18n="f3k">نسبة الإكمال</div><div class="v" id="f3">—</div></div>
+    </div>
+  </section>
+
+  <footer data-i18n="footer">عرض توضيحي مستقل: ملف واحد، بلا أي طلب خارجي. المحتوى تعليمي عام.</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var T = {
+    ar: {
+      brand: 'موديول تدريبي · بلغتان · اتجاه واحد في كل مرة',
+      title: 'التغذية الراجعة التي تُغيّر السلوك',
+      lede: 'موديول واحد، لغتان، واتجاه يُقلب بالكامل عند التبديل: التخطيط، والأرقام، وعلامات الترقيم، والنص المختلط بين العربية والإنجليزية.',
+      progress: 'السؤال {n} من {t}',
+      score: 'صحيح: {s}',
+      next: 'السؤال التالي ←',
+      finish: 'عرض النتيجة',
+      reset: 'من البداية',
+      doneTitle: 'انتهى الموديول',
+      doneBody: 'نتيجتك {s} من {t}. جرّب التبديل إلى الإنجليزية الآن: كل شيء يُعاد بناؤه في الاتجاه الآخر.',
+      mixedTitle: 'النص المختلط: كيف يُعرض في كل اتجاه',
+      mixedIntro: 'جملة عربية فيها اسم أداة إنجليزية، وجملة إنجليزية فيها مصطلح عربي. كل جزء معزول بـ bdi حتى لا يفسد اتجاه الجملة.',
+      digitsTitle: 'الأرقام: نظامان',
+      digitsIntro: 'الرقم نفسه، بتنسيق مختلف. في العربية الفصحى تُستخدم الأرقام الهندية، وفي التقارير المالية تُستخدم الأرقام اللاتينية عادةً.',
+      digitsNoteAr: 'الأرقام الهندية — الترقيم العربي: ١٢٣٫٤٥',
+      digitsNoteLat: 'الأرقام اللاتينية — الفاصلة العشرية: 123.45',
+      f1k: 'مدة الموديول', f2k: 'عدد المتدربين', f3k: 'نسبة الإكمال',
+      footer: 'عرض توضيحي مستقل: ملف واحد، بلا أي طلب خارجي. المحتوى تعليمي عام.',
+      qs: [
+        { q: 'ما الذي يجعل التغذية الراجعة قابلة للتنفيذ؟',
+          o: ['أن تكون عامة حتى تنطبق على كل الحالات', 'أن تحدد فعلًا واحدًا وموعدًا واضحًا', 'أن تكون طويلة ومفصلة'], a: 1,
+          why: 'فعل واحد وموعد محدد هو ما يمكن تنفيذه فعلًا. العمومية تجعلها بلا اتجاه.' },
+        { q: 'متى تكون التغذية الراجعة أقل فاعلية؟',
+          o: ['بعد أسبوعين من الحادثة', 'في نفس اليوم بعد انتهاء الموقف', 'بعد أن يطلبها الشخص'], a: 0,
+          why: 'التأخير يمحو التفاصيل ويحوّل الملاحظة إلى حكم قديم.' },
+        { q: 'ما الفرق بين التغذية الراجعة والتقييم؟',
+          o: ['لا فرق بينهما', 'التغذية الراجعة عن سلوك محدد، والتقييم حكم عام على الأداء', 'التقييم يُكتب والتغذية الراجعة تُقال'], a: 1,
+          why: 'السلوك المحدد قابل للتغيير، والحكم العام لا يعطي طريقًا للتحسين.' }
+      ]
+    },
+    en: {
+      brand: 'Training module · two languages · one direction at a time',
+      title: 'Feedback that changes behaviour',
+      lede: 'One module, two languages, and a direction that flips completely when you switch: layout, numbers, punctuation and mixed-script text.',
+      progress: 'Question {n} of {t}',
+      score: 'Correct: {s}',
+      next: 'Next question →',
+      finish: 'See result',
+      reset: 'Start over',
+      doneTitle: 'Module complete',
+      doneBody: 'Your score is {s} of {t}. Switch back to Arabic now: everything is rebuilt in the other direction.',
+      mixedTitle: 'Mixed text: how it renders in each direction',
+      mixedIntro: 'An Arabic sentence containing an English tool name, and an English sentence containing an Arabic term. Each part is isolated with bdi so it cannot break the sentence direction.',
+      digitsTitle: 'Numbers: two systems',
+      digitsIntro: 'The same number, formatted two ways. Arabic uses Arabic-Indic digits; financial reports in the region usually use Latin digits.',
+      digitsNoteAr: 'Arabic-Indic digits — Arabic decimal separator: ١٢٣٫٤٥',
+      digitsNoteLat: 'Latin digits — decimal point: 123.45',
+      f1k: 'Module length', f2k: 'Learners', f3k: 'Completion rate',
+      footer: 'Standalone demo: a single file, no external requests. The content is general training material.',
+      qs: [
+        { q: 'What makes feedback actionable?',
+          o: ['Being general enough to fit every case', 'Naming one action and one clear deadline', 'Being long and detailed'], a: 1,
+          why: 'One action and a date is what a person can act on. Generality leaves it without direction.' },
+        { q: 'When is feedback least effective?',
+          o: ['Two weeks after the event', 'The same day, once the moment has passed', 'After the person asks for it'], a: 0,
+          why: 'Delay erases the detail and turns an observation into an old verdict.' },
+        { q: 'What separates feedback from appraisal?',
+          o: ['Nothing, they are the same', 'Feedback is about a specific behaviour; appraisal is a general judgement of performance', 'Appraisal is written, feedback is spoken'], a: 1,
+          why: 'A specific behaviour can be changed; a general judgement gives no route to improvement.' }
+      ]
+    }
+  };
+
+  var state = { lang: 'ar', i: 0, answered: false, score: 0, digits: 'lat' };
+
+  var el = {
+    body: document.body,
+    progress: document.getElementById('progress'),
+    score: document.getElementById('score'),
+    qtext: document.getElementById('qtext'),
+    opts: document.getElementById('opts'),
+    fb: document.getElementById('fb'),
+    next: document.getElementById('nextBtn'),
+    reset: document.getElementById('resetBtn'),
+    btnAr: document.getElementById('btnAr'),
+    btnEn: document.getElementById('btnEn'),
+    sample1: document.getElementById('sample1'),
+    sample2: document.getElementById('sample2'),
+    dAr: document.getElementById('digitsAr'),
+    dLat: document.getElementById('digitsLat'),
+    digitsNote: document.getElementById('digitsNote'),
+    f1: document.getElementById('f1'), f2: document.getElementById('f2'), f3: document.getElementById('f3')
+  };
+
+  function t(key) { return T[state.lang][key]; }
+
+  function fmtNum(n, opts) {
+    var loc = state.lang === 'ar' ? 'ar-EG' : 'en-GB';
+    if (state.digits === 'lat') loc = state.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+    else loc = state.lang === 'ar' ? 'ar-EG-u-nu-arab' : 'en-GB-u-nu-arab';
+    return new Intl.NumberFormat(loc, opts || {}).format(n);
+  }
+
+  function applyStatic() {
+    document.querySelectorAll('[data-i18n]').forEach(function (n) {
+      var k = n.getAttribute('data-i18n');
+      if (T[state.lang][k]) n.textContent = T[state.lang][k];
+    });
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    el.body.dir = document.documentElement.dir;
+    document.title = state.lang === 'ar'
+      ? 'موديول ثنائي اللغة — التغذية الراجعة / Bilingual Module'
+      : 'Bilingual Module — Feedback that changes behaviour / موديول ثنائي اللغة';
+    el.btnAr.setAttribute('aria-pressed', String(state.lang === 'ar'));
+    el.btnEn.setAttribute('aria-pressed', String(state.lang === 'en'));
+    el.digitsNote.textContent = state.digits === 'ar' ? t('digitsNoteAr') : t('digitsNoteLat');
+    el.dAr.setAttribute('aria-pressed', String(state.digits === 'ar'));
+    el.dLat.setAttribute('aria-pressed', String(state.digits === 'lat'));
+  }
+
+  function renderSamples() {
+    if (state.lang === 'ar') {
+      el.sample1.innerHTML = 'أنتجنا الوحدة بأداة <bdi dir="ltr">Articulate Storyline 360</bdi> في <bdi>٤٢</bdi> شاشة، ثم راجعها فريق من <bdi dir="ltr">QA</bdi>.';
+      el.sample2.innerHTML = 'In the client’s words, the Arabic term <bdi dir="rtl" lang="ar">التغذية الراجعة</bdi> is the part that actually changes behaviour.';
+    } else {
+      el.sample1.innerHTML = 'The module was built in <bdi dir="ltr">Articulate Storyline 360</bdi> across <bdi>42</bdi> screens, then reviewed by a <bdi dir="ltr">QA</bdi> team.';
+      el.sample2.innerHTML = 'The client described the Arabic term <bdi dir="rtl" lang="ar">التغذية الراجعة</bdi> as the part that changes behaviour — the rest was decoration.';
+    }
+    el.f1.textContent = state.lang === 'ar' ? fmtNum(18) + ' دقيقة' : fmtNum(18) + ' min';
+    el.f2.textContent = fmtNum(1240);
+    el.f3.textContent = fmtNum(0.87, { style: 'percent', maximumFractionDigits: 0 });
+  }
+
+  function render(focusQ) {
+    var d = T[state.lang].qs[state.i];
+    el.qtext.textContent = d.q;
+    el.progress.textContent = t('progress').replace('{n}', fmtNum(state.i + 1)).replace('{t}', fmtNum(T[state.lang].qs.length));
+    el.score.textContent = t('score').replace('{s}', fmtNum(state.score));
+    el.opts.innerHTML = '';
+    el.fb.className = 'fb';
+    el.fb.textContent = '';
+    el.next.disabled = !state.answered;
+    el.next.textContent = state.i === T[state.lang].qs.length - 1 ? t('finish') : t('next');
+    el.reset.textContent = t('reset');
+
+    d.o.forEach(function (text, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.textContent = text;
+      b.addEventListener('click', function () { choose(idx); });
+      el.opts.appendChild(b);
+    });
+    if (focusQ) el.qtext.focus();
+  }
+
+  function choose(idx) {
+    if (state.answered) return;
+    var d = T[state.lang].qs[state.i];
+    state.answered = true;
+    var opts = el.opts.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (b, i) {
+      if (i === d.a) b.classList.add('correct');
+    });
+    if (idx === d.a) state.score++;
+    else opts[idx].classList.add('wrong');
+    el.fb.className = 'fb show ' + (idx === d.a ? 'ok' : 'no');
+    el.fb.textContent = d.why;
+    el.score.textContent = t('score').replace('{s}', fmtNum(state.score));
+    el.next.disabled = false;
+  }
+
+  el.next.addEventListener('click', function () {
+    var qs = T[state.lang].qs;
+    if (state.i === qs.length - 1) {
+      el.qtext.textContent = t('doneTitle');
+      el.opts.innerHTML = '';
+      el.fb.className = 'fb show ok';
+      el.fb.textContent = t('doneBody').replace('{s}', fmtNum(state.score)).replace('{t}', fmtNum(qs.length));
+      el.next.disabled = true;
+      return;
+    }
+    state.i++; state.answered = false;
+    render(true);
+  });
+
+  el.reset.addEventListener('click', function () {
+    state.i = 0; state.answered = false; state.score = 0;
+    render(true);
+  });
+
+  function setLang(lang) {
+    if (state.lang === lang) return;
+    state.lang = lang;
+    // keep the same question position, drop the answered state: the wording changed
+    state.answered = false;
+    applyStatic();
+    renderSamples();
+    render(false);
+  }
+  el.btnAr.addEventListener('click', function () { setLang('ar'); });
+  el.btnEn.addEventListener('click', function () { setLang('en'); });
+
+  el.dAr.addEventListener('click', function () { state.digits = 'ar'; applyStatic(); renderSamples(); render(false); });
+  el.dLat.addEventListener('click', function () { state.digits = 'lat'; applyStatic(); renderSamples(); render(false); });
+
+  applyStatic();
+  renderSamples();
+  render(false);
+  window.__bi = { state: state, setLang: setLang, T: T };
+})();
+</script>
+</body>
+</html>
